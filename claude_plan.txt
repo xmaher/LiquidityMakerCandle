@@ -1,0 +1,78 @@
+Here are some additionals features I want in the indicator.
+Once the ATR condition is met, calculate the following and give scoring:
+- Zigzag Pivot [n] location in relation to Fibo Extenention drawn on Pivots [n+3]-->[n+2]-->[n+1]
+  -- +2 if extension >= 1.618
+  -- additional +1 if extension >= 2.0
+- RSI Divergence
+  -- Add additional zigzag (5,3,3) to the mix, no need to draw it on the chart
+  -- FIRST: Check MAIN Zigzag[n] and Zigzag[n+2] and look for Divergence on RSI
+    --- If found: add +2 to the score
+    --- If NOT found:
+       ---- Check fast zigzag (5,3,3) , and if its pivot [n] is the same price as main zigzag [n], check for divergence between main zigzag [n] and smaller zigzag [n+2]
+         ----- If found: add +1 to the score
+- RSI Exhaution:
+  --  If Zizgag pivot is a high one, and RSI > 70, add +1
+  --  If Zizgag pivot is a low one, and RSI < 30, add +1
+- Candle pattern detection at the pivot bar:
+  -- HIGH Pivots Candle patterns:
+    --- Gravestone Doji: Score +3
+    --- Two consecutive SpinTops: Score +3
+    --- Spinning Top: Score +2
+    --- Bull-body Shooting Star: +2
+    --- Tweezer Top: +1
+    --- Bearish Engulfing: +1
+
+  -- LOW Pivots Candle patterns:
+    --- Dragonfly Doji: +3
+    --- Two consecutive SpinTops: Score +3
+    --- Spinning Top: Score +2
+    --- Bear-body Hammer: Score +2
+    --- Tweezer Bottom: +1
+    --- Bullish Engulfing: +1
+
+Notes:
+- All of the above calculations are on the timeframe selected in the indicator panel and not the actual timeframe the user is viewing (sometimes they are the same, that's fine)
+- Two separate functions and feault values for RSIs
+  -- Divergence RSI: 14
+  -- Exhaution RSI: 9
+- Fast zigzag default: 5,3,3
+- Pivot 0 is a live point, so need to recalcualte on ticks and make sure to always update the scoring location above/under the pivot
+- Some candle patterns like engulfing might happen 1-bar after the pivot, take that into consideration that it's relevant to the pivot
+
+How it should look on the chart:
+- Each of the 4 Criteria Above gets a letter:
+  - Zigzag Pivot is above/bloew extention zone: Z
+  - RSI Divergence found: D
+  - RSI Exhaution found: E
+  - Candle Pattern found: C
+- For each found criteria we add the letter, e.g:
+  - IF they are all found we show a label under/above the pivot: "[ZDEC] [<SCORE>]"
+- Give the user the ability to change font size and colors: SCORE should its own color
+
+A great this to have:
+- Once you draw the labels, it will be really great if that when i hover them they will have an explanation of what you have found (candle pattern name, fibo level, RSI stuff...)
+
+Questions that you asked me in a previous session, and my answers:
+QUESTIONS
+  1. Fibo direction logic: For the extension, I derive the direction from alternating pivots (high/low sequence). Does pivot[n+3]→[n+2]→[n+1] always alternate H/L/H or L/H/L? Should I skip/abort scoring if they don't alternate?
+  2. RSI Divergence definition: Regular divergence only (price higher-high + RSI lower-high for bearish; price lower-low + RSI higher-low for bullish)? Or hidden divergence too?
+  3. Fast ZZ "same price": Exact price equality is nearly impossible. Should I use a tolerance (e.g., within 1 pip / 1 point)?
+  4. Pivot[n] = live bar[0]: Should scoring labels appear on the live pivot even before it's confirmed (knowing it will repaint)?
+  5. Candle pattern "two consecutive SpinTops": Is this the pivot bar + the bar before it, both being spin tops? Or the pivot bar + the bar after?
+ANSWERS  
+  1. Yes, Zigzag by definition alternates.
+  2. All divergence types that are applicable.
+  3. hmm... forget price. if Main ZZ[n] and Fast ZZ[n] are the same type (i.e both HIGH or both LOW) then it should be enough to conclude they are the same
+  4. Yes, as soon as MAIN condition of ATR is met , and then there is at least once other criterira, then show it and repaint it when necessary
+  5. Check for both
+
+Now, last time we tried this we ended up running out of tokens.
+So this time around, let's break it into phases:
+PHASE 1 - Zigzag Pivot [n] location in relation to Fibo Extenention drawn on Pivots
+PHASE 2 - RSI Divergence
+PHASE 3 - RSI Exhaution
+PHASE 4 - Candlestick patterns
+
+I will let you write your own instruction file(s) so you can keep track.
+
+Let me know if all is understood or if you need more input from me.
